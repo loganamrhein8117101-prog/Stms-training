@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STMS | Security Training Management System</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f7fc;
+  color: #18324d;
+}
+
+header {
+  background: #124477;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+nav {
+  background: #e5eff9;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+button {
+  background: #0866b7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  background: #084c88;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  margin: 15px 0;
+  border-radius: 12px;
+  border: 1px solid #dce5ef;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(200px, 1fr)
+  );
+  gap: 15px;
+}
+
+.stat {
+  font-size: 32px;
+  font-weight: bold;
+  color: #0866b7;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 15px;
+  border: 1px solid #b9c9d9;
+  border-radius: 7px;
+}
+
+label {
+  font-weight: bold;
+}
+
+.notice {
+  background: #fff4d9;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #ead29a;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+td, th {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 12px;
+  }
+
+  nav button {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🛡 STMS</h1>
+  <p>Security Training Management System</p>
+</header>
+
+<nav>
+  <button onclick="showPage('dashboard')">
+    Dashboard
+  </button>
+
+  <button onclick="showPage('locations')">
+    Locations
+  </button>
+
+  <button onclick="showPage('personnel')">
+    Personnel
+  </button>
+
+  <button onclick="showPage('training')">
+    Training Library
+  </button>
+</nav>
+
+<main>
+
+<div class="notice">
+  <strong>Phase 1 Demonstration</strong>
+  <p>
+    This website is for testing only.
+    Do not enter actual employee information,
+    PINs, confidential documents, or post orders.
+    No authentication or server-side storage is active.
+  </p>
+</div>
+
+<section id="dashboard">
+
+  <h2>Welcome to STMS</h2>
+
+  <div class="card">
+    <label for="role">Preview User Role</label>
+
+    <select id="role" onchange="updateRole()">
+      <option value="Administrator">Administrator</option>
+      <option value="Supervisor">Supervisor</option>
+      <option value="Officer">Officer</option>
+    </select>
+
+    <h3 id="roleTitle">Administrator Dashboard</h3>
+    <p id="roleDescription">
+      Manage training, personnel, and locations.
+    </p>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>Locations</h3>
+      <div class="stat" id="locationCount">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Personnel</h3>
+      <div class="stat" id="personnelCount">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Training Modules</h3>
+      <div class="stat" id="trainingCount">0</div>
+    </div>
+
+  </div>
+
+</section>
+
+<section id="locations" class="hidden">
+
+  <h2>Location Management</h2>
+
+  <div class="card">
+    <h3>Add New Location</h3>
+
+    <form id="locationForm">
+      <label for="locationName">Location Name</label>
+      <input id="locationName" required maxlength="100"
+        placeholder="Example: Demo Station A">
+
+      <button type="submit">Add Location</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Existing Locations</h3>
+    <div id="locationList"></div>
+  </div>
+
+</section>
+
+<section id="personnel" class="hidden">
+
+  <h2>Personnel Management</h2>
+
+  <div class="card">
+
+    <h3>Add Demonstration Personnel</h3>
+
+    <form id="personnelForm">
+
+      <label for="employeeName">Name</label>
+      <input id="employeeName" required maxlength="100"
+        placeholder="Example: Demo Officer A">
+
+      <label for="employeeRole">Role</label>
+
+      <select id="employeeRole">
+        <option>Officer</option>
+        <option>Supervisor</option>
+        <option>Administrator</option>
+      </select>
+
+      <label for="employeeLocation">Location</label>
+      <select id="employeeLocation"></select>
+
+      <button type="submit">Add Personnel</button>
+
+    </form>
+
+  </div>
+
+  <div class="card">
+    <h3>Personnel Directory</h3>
+    <div id="personnelList"></div>
+  </div>
+
+</section>
+
+<section id="training" class="hidden">
+
+  <h2>Training Library</h2>
+
+  <div class="card">
+
+    <h3>Create Training Module</h3>
+
+    <form id="trainingForm">
+
+      <label for="trainingTitle">Training Title</label>
+      <input id="trainingTitle" required maxlength="150"
+        placeholder="Example: Radio Communications">
+
+      <label for="trainingLocation">Assigned Location</label>
+      <select id="trainingLocation"></select>
+
+      <label for="completionMethod">
+        Completion Requirement
+      </label>
+
+      <select id="completionMethod">
+        <option>Read and Acknowledge</option>
+        <option>Quiz Required</option>
+        <option>Supervisor Sign-Off</option>
+        <option>Combination</option>
+      </select>
+
+      <button type="submit">Create Module</button>
+
+    </form>
+
+  </div>
+
+  <div class="card">
+    <h3>Training Modules</h3>
+    <div id="trainingList"></div>
+  </div>
+
+</section>
+
+</main>
+
+<script>
+const storageKey = "STMS_Phase1_Demo";
+
+const initialData = {
+  locations: [
+    "Demo Station A",
+    "Demo Corporate Center"
+  ],
+  personnel: [],
+  training: []
+};
+
+let data;
+
+try {
+  data = JSON.parse(localStorage.getItem(storageKey))
+    || initialData;
+} catch {
+  data = initialData;
+}
+
+function saveData() {
+  localStorage.setItem(storageKey, JSON.stringify(data));
+}
+
+function safe(text) {
+  return String(text).replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+
+function showPage(page) {
+  document.querySelectorAll("main section").forEach(
+    section => section.classList.add("hidden")
+  );
+
+  document.getElementById(page).classList.remove("hidden");
+}
+
+function updateRole() {
+  const role = document.getElementById("role").value;
+
+  document.getElementById("roleTitle").textContent =
+    role + " Dashboard";
+
+  const descriptions = {
+    Administrator: "Manage training, personnel, and locations.",
+    Supervisor: "Preview team training and verification workflows.",
+    Officer: "Preview assigned training and learning materials."
+  };
+
+  document.getElementById("roleDescription").textContent =
+    descriptions[role];
+}
+
+function updateDashboard() {
+  document.getElementById("locationCount").textContent =
+    data.locations.length;
+
+  document.getElementById("personnelCount").textContent =
+    data.personnel.length;
+
+  document.getElementById("trainingCount").textContent =
+    data.training.length;
+}
+
+function updateLocationOptions() {
+  const options = data.locations.map(location =>
+    `<option value="${safe(location)}">${safe(location)}</option>`
+  ).join("");
+
+  document.getElementById("employeeLocation").innerHTML =
+    options;
+
+  document.getElementById("trainingLocation").innerHTML =
+    `<option value="All Locations">All Locations</option>` +
+    options;
+}
+
+function renderLists() {
+  document.getElementById("locationList").innerHTML =
+    data.locations.map(location =>
+      `<p>🏢 ${safe(location)}</p>`
+    ).join("");
+
+  document.getElementById("personnelList").innerHTML =
+    data.personnel.map(person =>
+      `<p><strong>${safe(person.name)}</strong><br>
+      ${safe(person.role)} | ${safe(person.location)}</p>`
+    ).join("") || "<p>No personnel added yet.</p>";
+
+  document.getElementById("trainingList").innerHTML =
+    data.training.map(module =>
+      `<p><strong>${safe(module.title)}</strong><br>
+      Location: ${safe(module.location)}<br>
+      Completion: ${safe(module.method)}</p>`
+    ).join("") || "<p>No training modules added yet.</p>";
+
+  updateLocationOptions();
+  updateDashboard();
+}
+
+document.getElementById("locationForm").addEventListener(
+  "submit", function(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("locationName");
+    const name = input.value.trim();
+
+    if (!name) return;
+
+    data.locations.push(name);
+    saveData();
+    input.value = "";
+    renderLists();
+  }
+);
+
+document.getElementById("personnelForm").addEventListener(
+  "submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById(
+      "employeeName"
+    ).value.trim();
+
+    if (!name) return;
+
+    data.personnel.push({
+      name: name,
+      role: document.getElementById("employeeRole").value,
+      location: document.getElementById("employeeLocation").value
+    });
+
+    saveData();
+    this.reset();
+    renderLists();
+  }
+);
+
+document.getElementById("trainingForm").addEventListener(
+  "submit", function(event) {
+    event.preventDefault();
+
+    const title = document.getElementById(
+      "trainingTitle"
+    ).value.trim();
+
+    if (!title) return;
+
+    data.training.push({
+      title: title,
+      location: document.getElementById("trainingLocation").value,
+      method: document.getElementById("completionMethod").value
+    });
+
+    saveData();
+    this.reset();
+    renderLists();
+  }
+);
+
+renderLists();
+showPage("dashboard");
+</script>
+
+</body>
+</html>
